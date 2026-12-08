@@ -1,4 +1,4 @@
-
+<!-- 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2227,5 +2227,436 @@ function nextPage(){
 }
 </script>
 
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Game Seru Kelas 11 🎮</title>
+<link href="https://fonts.googleapis.com/css2?family=Itim&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--aksen:#ffd166;--kaca:rgba(255,255,255,.14);--garis:rgba(255,255,255,.55)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Itim','Quicksand',cursive,sans-serif;color:#fff;background:#000;overflow:hidden;text-shadow:0 2px 2px rgba(0,0,0,.5)}
+
+/* ===== Latar & musik: SAMA untuk semua game ===== */
+#bg{position:fixed;inset:0;background:url("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhEyGU329bQf09bixwfw3oTA3RtBzkIukZNeJdEvG5h2OCssSm3fExffVXuR2r_BpFraVMhq5ObEciB2d7rauH8-QjYd9lVOfZWC2Z6MPukdB-4JEMIMIEzXo_o35RpJPzyF_i7SdDoLddZfbyAjAC2QfUcih8mgaR8ESBboUtSqwtho-aHTzwRGl7ttohG/s1600/73252.jpg") center/cover no-repeat;opacity:.5;animation:zoom 8s ease-in-out infinite alternate}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.25)}}
+#gelap{position:fixed;inset:0;background:rgba(0,0,0,.35)}
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+
+#progres{position:fixed;top:14px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:20}
+.titik{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);border:1.5px solid #fff;transition:all .4s}
+.titik.aktif{background:var(--aksen);transform:scale(1.35)}
+.titik.selesai{background:#fff}
+#suara{position:fixed;top:8px;right:10px;z-index:30;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:17px;cursor:pointer}
+
+#panggung{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:52px 12px 14px;overflow:auto;z-index:5}
+.panel{display:none;flex-direction:column;align-items:center;gap:12px;width:min(92vw,400px);margin:auto;padding:18px 16px;text-align:center;background:var(--kaca);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:2px solid var(--garis);border-radius:28px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.panel.aktif{display:flex;animation:muncul .6s ease}
+@keyframes muncul{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+h1{font-size:22px;line-height:1.25}
+h2{font-size:20px;line-height:1.25}
+p{font-size:15px;line-height:1.45}
+small{font-size:13px;opacity:.9}
+.status{min-height:20px;font-size:15px;line-height:1.4}
+button.tbl{font-family:inherit;font-size:16px;color:#fff;background:#3b82f6;border:2px solid #fff;border-radius:30px;padding:7px 20px;cursor:pointer;box-shadow:0 5px 20px rgba(0,0,0,.25);transition:transform .2s}
+button.tbl:hover{transform:translateY(-2px) scale(1.04)}
+button.tbl.hijau{background:#16a34a}
+[hidden]{display:none !important}
+
+/* ===== Intro ===== */
+#mulai{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+#mulai .panel{display:flex}
+
+/* ===== Game 1: Gosok kartu ===== */
+.papanGosok{display:grid;grid-template-columns:repeat(4,56px);gap:10px;margin:4px 0}
+.kartuGosok{position:relative;width:56px;height:56px;border:1.5px solid #fff;border-radius:25%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;text-shadow:none}
+.kartuGosok canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.kartuGosok.bom{background:#f34c4c;animation:getar .6s ease-in-out}
+@keyframes getar{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* ===== Game 2: PIN ===== */
+.pin{display:flex;gap:10px;justify-content:center}
+.pin span{width:34px;height:40px;border-radius:12px;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+.keypad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}
+.keypad button{font-family:inherit;font-size:20px;color:#fff;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:8px 0;cursor:pointer;transition:all .2s}
+.keypad button:hover{background:rgba(255,255,255,.45)}
+.guncang{animation:getar .5s}
+
+/* ===== Game 3: Memory ===== */
+.papanMemory{display:grid;grid-template-columns:repeat(4,56px);gap:12px 10px;justify-content:center}
+.kartu{width:56px;height:56px;cursor:pointer;perspective:400px}
+.dalam{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.kartu.balik .dalam{transform:rotateY(180deg)}
+.depan,.belakang{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.55);border-radius:12px}
+.depan{background:rgba(255,255,255,.2);font-size:20px}
+.belakang{background:rgba(255,255,255,.55);transform:rotateY(180deg);font-size:28px;text-shadow:none}
+
+/* ===== Game 4: Kalkulator ===== */
+.layarKalk{width:100%;height:50px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid #fff;display:flex;align-items:center;justify-content:flex-end;padding:0 14px;font-size:22px;font-weight:700;overflow:hidden;white-space:nowrap}
+.tombolKalk{display:grid;grid-template-columns:repeat(4,48px);gap:8px;justify-content:center}
+.tombolKalk button{width:48px;height:48px;border-radius:50%;border:1px solid #fff;background:rgba(255,255,255,.25);font-family:inherit;font-size:18px;color:#fff;cursor:pointer}
+.tombolKalk button:active{transform:scale(.9)}
+.tombolKalk .op{background:rgba(59,130,246,.85)}
+.tombolKalk .sama{background:rgba(22,163,74,.9)}
+.soal{font-size:30px;font-weight:700;letter-spacing:1px}
+
+/* ===== Pesan akhir ===== */
+#isiAkhir{width:100%;max-height:58vh;overflow:auto;text-align:left;display:flex;flex-direction:column;gap:12px;padding-right:4px}
+.blok{opacity:0;transform:translateY(14px);transition:all .8s ease;font-size:15px;line-height:1.5}
+.blok.tampil{opacity:1;transform:none}
+.blok ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.blok b.kuning{color:var(--aksen)}
+.doa{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:12px}
+.konfeti{position:fixed;top:-10vh;z-index:50;pointer-events:none;font-size:22px;animation:jatuh linear forwards;text-shadow:none}
+@keyframes jatuh{to{transform:translateY(115vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- Musik: SATU lagu untuk semua game -->
+<audio id="musik" src="https://feeldreams.github.io/audio/foreveryoung.mp3" loop preload="auto"></audio>
+
+<div id="bg"></div>
+<div id="gelap"></div>
+<canvas id="petals"></canvas>
+
+<div id="progres" hidden>
+  <div class="titik"></div><div class="titik"></div><div class="titik"></div><div class="titik"></div>
+</div>
+<button id="suara" hidden aria-label="Nyalakan atau matikan musik">🔊</button>
+
+<!-- Layar pembuka -->
+<div id="mulai">
+  <div class="panel">
+    <div style="font-size:46px">🎮</div>
+    <h1>Halo, Kelas 11! 👋</h1>
+    <p>Ada <b>4 game seru</b> menunggumu.<br>Selesaikan semuanya sampai habis ya, ada pesan spesial di akhir!</p>
+    <small>🔊 Nyalakan suara perangkatmu</small>
+    <button class="tbl" id="tblMulai">Mulai ▶</button>
+  </div>
+</div>
+
+<main id="panggung">
+
+  <!-- Game 1 -->
+  <section class="panel" id="g1">
+    <h2>Game 1: Gosok Kartu 💌</h2>
+    <p>Gosok kartunya satu per satu.<br>Hindari <b style="color:#ff9aa8">2 bom</b>-nya ya! 🤣</p>
+    <div class="papanGosok" id="papanGosok"></div>
+    <p class="status" id="statusGosok"></p>
+    <button class="tbl hijau" id="lanjut1" hidden>Lanjut ke Game 2 ➜</button>
+  </section>
+
+  <!-- Game 2 -->
+  <section class="panel" id="g2">
+    <h2>Game 2: Kombinasi 4 Angka 🔐</h2>
+    <p>Tebak <b>tanggal dan bulan</b><br>Indonesia merdeka! 🇮🇩</p>
+    <small>Tulis 2 angka tanggal + 2 angka bulan</small>
+    <div class="pin" id="pin"><span></span><span></span><span></span><span></span></div>
+    <div class="keypad" id="keypad"></div>
+    <p class="status" id="statusPin"></p>
+    <button class="tbl hijau" id="lanjut2" hidden>Lanjut ke Game 3 ➜</button>
+  </section>
+
+  <!-- Game 3 -->
+  <section class="panel" id="g3">
+    <h2>Game 3: Memory Game 🧠</h2>
+    <p>Cocokkan kartu yang sama! 🫵</p>
+    <div class="papanMemory" id="papanMemory"></div>
+    <p class="status" id="statusMemory"></p>
+    <button class="tbl hijau" id="lanjut3" hidden>Lanjut ke Game 4 ➜</button>
+  </section>
+
+  <!-- Game 4 -->
+  <section class="panel" id="g4">
+    <h2>Game 4: Hitung Cepat 🧮</h2>
+    <p>Berapa hasilnya?</p>
+    <div class="soal">1 + 1 − 1 = ?</div>
+    <small>Hitung pakai kalkulator, lalu tekan =</small>
+    <div class="layarKalk" id="layarKalk">0</div>
+    <div class="tombolKalk" id="tombolKalk"></div>
+    <p class="status" id="statusKalk"></p>
+    <button class="tbl hijau" id="lanjut4" hidden>Lihat Pesan Spesial 🎁</button>
+  </section>
+
+  <!-- Pesan akhir -->
+  <section class="panel" id="akhir">
+    <div style="font-size:42px">🎉</div>
+    <h1>Selamat! Semua Game Selesai!</h1>
+    <div id="isiAkhir"></div>
+    <button class="tbl" id="ulangi" hidden>Main lagi 🔁</button>
+  </section>
+
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+function acak(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ===== Musik ===== */
+const musik = $('#musik');
+function putar(){ const p = musik.play(); if(p && p.catch) p.catch(()=>{}); }
+$('#suara').onclick = () => {
+  if (musik.paused) { putar(); $('#suara').textContent='🔊'; }
+  else { musik.pause(); $('#suara').textContent='🔇'; }
+};
+
+/* ===== Alur game ===== */
+const PANEL = ['g1','g2','g3','g4'];
+const titik = document.querySelectorAll('.titik');
+function tampil(id){
+  document.querySelectorAll('.panel').forEach(p => { if(p.closest('#mulai')) return; p.classList.remove('aktif'); });
+  $('#'+id).classList.add('aktif');
+}
+function perbaruiProgres(n){
+  titik.forEach((t,i)=>{ t.classList.toggle('selesai', i<n); t.classList.toggle('aktif', i===n); });
+}
+function ke(n){
+  if(n < 4){
+    tampil(PANEL[n]); perbaruiProgres(n);
+    [initGosok, initPin, initMemory, initKalkulator][n]();
+  } else {
+    perbaruiProgres(4); tampil('akhir'); mulaiAkhir();
+  }
+}
+$('#tblMulai').onclick = () => {
+  putar();
+  $('#mulai').style.display='none';
+  $('#progres').hidden = false; $('#suara').hidden = false;
+  ke(0);
+};
+$('#lanjut1').onclick = () => ke(1);
+$('#lanjut2').onclick = () => ke(2);
+$('#lanjut3').onclick = () => ke(3);
+$('#lanjut4').onclick = () => ke(4);
+$('#ulangi').onclick = () => location.reload();
+
+/* ===== Game 1: Gosok kartu ===== */
+function initGosok(){
+  const papan = $('#papanGosok'); papan.innerHTML='';
+  $('#statusGosok').textContent=''; $('#lanjut1').hidden = true;
+  const isi = acak(['📚','🎓','💡','🚀','⭐','🏆','🎯','🧠','💻','🌟','🎨','🔬','🌱','🧩','💣','💣']);
+  const totalAman = 14;
+  let bom = 0, aman = 0, kunci = false;
+
+  function selesai(menang){
+    kunci = true;
+    setTimeout(()=>{
+      $('#statusGosok').innerHTML = menang
+        ? 'Hebat! Kamu berhasil menghindari bom! 🎉'
+        : '<b>Yaahh, kena 2 bom!</b> 💥<br>Tidak apa-apa, salah itu bagian dari belajar.<br>Yang penting berani mencoba lagi!';
+      $('#lanjut1').hidden = false;
+    }, 700);
+  }
+
+  isi.forEach(emoji=>{
+    const k = document.createElement('div'); k.className='kartuGosok';
+    k.appendChild(document.createTextNode(emoji));
+    const c = document.createElement('canvas'); c.width=56; c.height=56; k.appendChild(c);
+    const ctx = c.getContext('2d', {willReadFrequently:true});
+    ctx.fillStyle='rgba(225,228,240,.97)'; ctx.fillRect(0,0,56,56);
+    ctx.fillStyle='rgba(90,100,130,.8)'; ctx.font='bold 24px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('?',28,30);
+
+    let menggosok=false, terbuka=false;
+    function hapus(e){
+      if(kunci||terbuka) return;
+      const r = c.getBoundingClientRect();
+      const x=(e.clientX-r.left)*c.width/r.width, y=(e.clientY-r.top)*c.height/r.height;
+      ctx.globalCompositeOperation='destination-out';
+      ctx.fillStyle='#000';
+      ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fill();
+      ctx.globalCompositeOperation='source-over';
+      const d = ctx.getImageData(0,0,56,56).data; let kosong=0;
+      for(let i=3;i<d.length;i+=4) if(d[i]===0) kosong++;
+      if(kosong/(56*56) > 0.25){
+        terbuka = true; c.remove();
+        if(emoji==='💣'){
+          bom++; k.classList.add('bom');
+          if(bom>=2) selesai(false);
+        } else {
+          aman++;
+          if(aman===totalAman) selesai(true);
+        }
+      }
+    }
+    c.addEventListener('pointerdown',e=>{ menggosok=true; c.setPointerCapture(e.pointerId); hapus(e); });
+    c.addEventListener('pointermove',e=>{ if(menggosok) hapus(e); });
+    c.addEventListener('pointerup',()=>menggosok=false);
+    c.addEventListener('pointercancel',()=>menggosok=false);
+    papan.appendChild(k);
+  });
+}
+
+/* ===== Game 2: Kombinasi 4 angka ===== */
+const PIN_BENAR = '1708';   // 17 Agustus
+let masukan = '', kunciPin = false, salah = 0;
+(function buatKeypad(){
+  const kp = $('#keypad');
+  const tombol = ['1','2','3','4','5','6','7','8','9','⌫','0',''];
+  tombol.forEach(t=>{
+    const b = document.createElement('button'); b.textContent=t;
+    if(t==='') { b.style.visibility='hidden'; }
+    else b.onclick = () => (t==='⌫' ? hapusPin() : tekanPin(t));
+    kp.appendChild(b);
+  });
+})();
+function gambarPin(){ document.querySelectorAll('#pin span').forEach((s,i)=> s.textContent = masukan[i] || ''); }
+function initPin(){ masukan=''; kunciPin=false; salah=0; gambarPin(); $('#statusPin').textContent=''; $('#lanjut2').hidden=true; }
+function tekanPin(n){
+  if(kunciPin || masukan.length>=4) return;
+  masukan += n; gambarPin();
+  if(masukan.length===4){ kunciPin=true; setTimeout(cekPin,400); }
+}
+function hapusPin(){ if(kunciPin) return; masukan = masukan.slice(0,-1); gambarPin(); }
+function cekPin(){
+  const st = $('#statusPin');
+  if(masukan===PIN_BENAR){
+    st.innerHTML = 'Yeayy, benar! 🥳<br><small>Proklamasi dibacakan 17 Agustus 1945:<br>tanggal 17, bulan 08 → 1708</small>';
+    $('#lanjut2').hidden=false;
+  } else {
+    salah++;
+    st.innerHTML = 'Belum tepat, coba lagi ya! 🤔' + (salah>=1 ? '<br><small>Clue: Agustus adalah bulan ke-8, ditulis 08</small>' : '');
+    $('#pin').classList.add('guncang');
+    setTimeout(()=>{ $('#pin').classList.remove('guncang'); masukan=''; gambarPin(); kunciPin=false; },600);
+  }
+}
+
+/* ===== Game 3: Memory (cukup sekali) ===== */
+function initMemory(){
+  const papan = $('#papanMemory'); papan.innerHTML='';
+  $('#statusMemory').textContent=''; $('#lanjut3').hidden=true;
+  const ikon = ['📚','🎓','💡','🚀','🌟','🏆'];
+  const kartu = acak(ikon.concat(ikon).map((e,i)=>({id:ikon.indexOf(e),ikon:e})));
+  let terbuka=[], cocok=0, langkah=0, jalan=true;
+  kartu.forEach(c=>{
+    const el = document.createElement('div'); el.className='kartu';
+    el.innerHTML = '<div class="dalam"><div class="depan">❓</div><div class="belakang">'+c.ikon+'</div></div>';
+    el.addEventListener('click',()=>{
+      if(!jalan || terbuka.length>=2 || el.classList.contains('balik')) return;
+      el.classList.add('balik'); terbuka.push({el,c});
+      if(terbuka.length===2){
+        langkah++;
+        const [a,b]=terbuka;
+        if(a.c.id===b.c.id){
+          cocok++; terbuka=[];
+          if(cocok===6){
+            jalan=false;
+            $('#statusMemory').innerHTML = 'Keren! Semua pasangan ketemu 🎉<br><small>Selesai dalam '+langkah+' percobaan</small>';
+            $('#lanjut3').hidden=false;
+          }
+        } else {
+          setTimeout(()=>{ a.el.classList.remove('balik'); b.el.classList.remove('balik'); terbuka=[]; },650);
+        }
+      }
+    });
+    papan.appendChild(el);
+  });
+}
+
+/* ===== Game 4: Hitung cepat ===== */
+let ekspresi = '', kunciKalk = false;
+(function buatKalkulator(){
+  const t = ['7','8','9','C','4','5','6','−','1','2','3','+','0','⌫','×','='];
+  t.forEach(x=>{
+    const b = document.createElement('button'); b.textContent=x;
+    if('C−+×⌫'.includes(x)) b.className='op';
+    if(x==='=') b.className='sama';
+    b.onclick = () => tekanKalk(x);
+    $('#tombolKalk').appendChild(b);
+  });
+})();
+function gambarKalk(){ $('#layarKalk').textContent = ekspresi ? ekspresi.replace(/([+−×])/g,' $1 ') : '0'; }
+function initKalkulator(){ ekspresi=''; kunciKalk=false; gambarKalk(); $('#statusKalk').textContent=''; $('#lanjut4').hidden=true; }
+function hitung(teks){
+  const t = teks.match(/\d+|[+−×]/g);
+  if(!t || t.length%2===0) return NaN;
+  for(let i=0;i<t.length;i++){ if(/^\d+$/.test(t[i]) !== (i%2===0)) return NaN; }
+  const angka=[Number(t[0])], op=[];
+  for(let i=1;i<t.length;i+=2){
+    const n=Number(t[i+1]);
+    if(t[i]==='×') angka[angka.length-1]*=n; else { op.push(t[i]); angka.push(n); }
+  }
+  return op.reduce((h,o,i)=> o==='+' ? h+angka[i+1] : h-angka[i+1], angka[0]);
+}
+function tekanKalk(x){
+  if(kunciKalk) return;
+  if(x==='C') ekspresi='';
+  else if(x==='⌫') ekspresi=ekspresi.slice(0,-1);
+  else if(x==='='){
+    const h = hitung(ekspresi);
+    if(h===1){
+      kunciKalk=true;
+      $('#layarKalk').textContent = ekspresi.replace(/([+−×])/g,' $1 ')+' = 1';
+      $('#statusKalk').textContent = 'Benar! 1 + 1 − 1 = 1 🎉';
+      $('#lanjut4').hidden=false; return;
+    }
+    $('#statusKalk').textContent = 'Belum tepat, coba lagi ya! 🤔';
+    setTimeout(()=>{ $('#statusKalk').textContent=''; },1800);
+    ekspresi='';
+  }
+  else if('+−×'.includes(x)){
+    if(!ekspresi) return;
+    if('+−×'.includes(ekspresi.slice(-1))) ekspresi=ekspresi.slice(0,-1);
+    ekspresi += x;
+  }
+  else if(ekspresi.length<18) ekspresi += x;
+  gambarKalk();
+}
+
+/* ===== Pesan akhir ===== */
+const PESAN = [
+  '<p>Terima kasih ya sudah ikut belajar dan seru-seruan bersama hari ini! Kalian sudah membuktikan satu hal penting: <b class="kuning">rasa ingin tahu dan keberanian mencoba adalah modal terbesar.</b> 🙌</p>',
+  '<p><b>Pesan untuk kamu yang sekarang duduk di kelas 11:</b></p><ul>'+
+    '<li>Kamu sedang di <b>tengah perjalanan</b>, bukan di garis akhir. Belum tahu mau jadi apa itu wajar. Terus belajar, coba banyak hal, dan kenali dirimu.</li>'+
+    '<li><b>Salah dan gagal itu bagian dari proses</b>, seperti kena bom di game pertama tadi. Bangkit, coba lagi, dan kamu makin pintar.</li>'+
+    '<li>Mulai dari <b>langkah kecil yang dilakukan terus-menerus</b>. Konsisten mengalahkan semangat sesaat.</li>'+
+    '<li>Jaga <b>kejujuran dan sopan santun</b>. Ilmu yang tinggi paling bermanfaat jika disertai akhlak yang baik.</li>'+
+    '<li>Jangan ragu <b>bertanya dan meminta bantuan</b> kepada guru, orang tua, dan teman.</li></ul>',
+  '<div class="doa"><p><b>🤲 Doa untukmu:</b><br>Semoga Tuhan Yang Maha Kuasa memudahkan setiap langkah belajarmu, menganugerahkan ilmu yang bermanfaat, menjaga kesehatan dan semangatmu, serta membukakan jalan menuju cita-cita terbaikmu. Semoga kamu tumbuh menjadi pribadi yang cerdas, berakhlak mulia, dan membawa kebaikan bagi keluarga, bangsa, dan banyak orang. Aamiin. 🌟</p></div>',
+  '<p style="text-align:center"><b>Sukses selalu, Generasi Hebat Indonesia! 🇮🇩✨</b></p>'
+];
+let intervalKonfeti;
+function konfeti(){
+  const e=['🎉','✨','⭐','🌟','🎊','📚','🚀','🎓'];
+  const s=document.createElement('span'); s.className='konfeti'; s.textContent=e[Math.floor(Math.random()*e.length)];
+  s.style.left=Math.random()*96+'vw'; s.style.animationDuration=(Math.random()*3+3)+'s';
+  s.addEventListener('animationend',()=>s.remove()); document.body.appendChild(s);
+}
+function mulaiAkhir(){
+  const isi = $('#isiAkhir'); isi.innerHTML='';
+  intervalKonfeti = setInterval(konfeti,220);
+  PESAN.forEach((h,i)=>{
+    setTimeout(()=>{
+      const d=document.createElement('div'); d.className='blok'; d.innerHTML=h; isi.appendChild(d);
+      requestAnimationFrame(()=>d.classList.add('tampil'));
+      setTimeout(()=>{ isi.scrollTop = isi.scrollHeight; },100);
+      if(i===PESAN.length-1) setTimeout(()=>{ $('#ulangi').hidden=false; },900);
+    }, 600 + i*2600);
+  });
+  setTimeout(()=>clearInterval(intervalKonfeti), 14000);
+}
+
+/* ===== Kelopak jatuh (latar) ===== */
+(function(){
+  const c=$('#petals'), x=c.getContext('2d');
+  function ukur(){ c.width=innerWidth; c.height=innerHeight; }
+  ukur(); addEventListener('resize',ukur);
+  const p=Array.from({length:22},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*5+2,v:Math.random()*.6+.8}));
+  (function gambar(){
+    x.clearRect(0,0,c.width,c.height);
+    p.forEach(k=>{
+      x.beginPath(); x.arc(k.x,k.y,k.r,0,Math.PI*2); x.fillStyle='rgba(255,255,255,.22)'; x.fill();
+      k.y+=k.v; if(k.y>c.height){ k.y=-k.r; k.x=Math.random()*c.width; }
+      k.x+=Math.sin(k.y/50)*.8;
+    });
+    requestAnimationFrame(gambar);
+  })();
+})();
+</script>
 </body>
 </html>
